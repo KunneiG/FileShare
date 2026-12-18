@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Загрузка файла";
+}
+<h2>Загрузка файла</h2>
+<input type="file" id="fileInput" />
+<progress id="progress" value="0" max="100"></progress>
+<p id="status"></p>
+<script>
+    const token = localStorage.getItem('token');
+    document.getElementById('fileInput').onchange = async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/files');
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.upload.onprogress = ev => {
+            progress.value = (ev.loaded / ev.total) * 100;
+        };
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                status.textContent = 'Файл загружен';
+                location.href = '/Files/Index';
+            } else {
+                status.textContent = 'Ошибка: ' + xhr.responseText;
+            }
+        };
+        xhr.send(formData);
+    };
+</script>

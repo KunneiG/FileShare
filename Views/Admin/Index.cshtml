@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Админ-панель";
+}
+<h2>Админ-панель</h2>
+<h3>Статистика</h3>
+<pre id="stats"></pre>
+<h3>Пользователи</h3>
+<table id="usersTable">
+    <thead><tr><th>Имя</th><th>Роль</th><th>Заблокирован</th><th>Действие</th></tr></thead>
+    <tbody></tbody>
+</table>
+<script>
+    const token = localStorage.getItem('token');
+    async function load() {
+        const [statsRes, usersRes] = await Promise.all([
+            fetch('/api/admin/stats', { headers: { 'Authorization': `Bearer ${token}` } }),
+            fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+        document.getElementById('stats').textContent = JSON.stringify(await statsRes.json(), null, 2);
+        const users = await usersRes.json();
+        document.querySelector('#usersTable tbody').innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.username}</td><td>${u.role}</td><td>${u.isBlocked}</td>
+                    <td><button onclick="toggleBlock('${u.id}')">Сменить блокировку</button></td>
+                </tr>`).join('');
+    }
+    async function toggleBlock(id) {
+        await fetch(`/api/admin/users/${id}/block`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+        load();
+    }
+    load();
+</script>

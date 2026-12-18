@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Мои файлы";
+}
+<h2>Мои файлы</h2>
+<input id="search" placeholder="Поиск по имени" />
+<button onclick="loadFiles()">Найти</button>
+<a href="/Files/Upload">Загрузить файл</a>
+<table id="filesTable">
+    <thead><tr><th>Имя</th><th>Размер</th><th>Дата</th><th>Действия</th></tr></thead>
+    <tbody></tbody>
+</table>
+<script>
+    const token = localStorage.getItem('token');
+    async function loadFiles() {
+        const search = document.getElementById('search').value;
+        const res = await fetch(`/api/files?search=${encodeURIComponent(search)}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const tbody = document.querySelector('#filesTable tbody');
+        tbody.innerHTML = data.items.map(f => `
+                <tr>
+                    <td>${f.originalName}</td>
+                    <td>${(f.size / 1024).toFixed(1)} KB</td>
+                    <td>${new Date(f.uploadedAt).toLocaleString()}</td>
+                    <td>
+                        <a href="/api/files/${f.id}/download?token=${token}">Скачать</a>
+                        <button onclick="deleteFile('${f.id}')">Удалить</button>
+                        <button onclick="shareFile('${f.id}')">Поделиться</button>
+                    </td>
+                </tr>`).join('');
+    }
+    async function deleteFile(id) {
+        await fetch(`/api/files/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+        loadFiles();
+    }
+    async function shareFile(id) {
+        const res = await fetch(`/api/files/${id}/share`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        });
+        const data = await res.json();
+        alert(`Ссылка: /api/share/${data.token}`);
+    }
+    loadFiles();
+</script>

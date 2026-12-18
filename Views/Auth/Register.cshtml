@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Регистрация";
+}
+<h2>Регистрация</h2>
+<form id="registerForm">
+    <input id="username" placeholder="Имя пользователя" required />
+    <input id="password" type="password" placeholder="Пароль" required />
+    <button type="submit">Зарегистрироваться</button>
+</form>
+<p id="msg"></p>
+<script>
+    document.getElementById('registerForm').onsubmit = async e => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: username.value,
+                password: password.value
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            location.href = '/Files/Index';
+        } else {
+            msg.textContent = data.error || 'Ошибка';
+        }
+    };
+</script>

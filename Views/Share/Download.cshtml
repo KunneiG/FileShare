@@ -1,0 +1,7 @@
+﻿@{
+    ViewData["Title"] = "Скачивание файла";
+    var token = ViewContext.RouteData.Values["token"];
+}
+<h2>Публичная ссылка</h2>
+<p>Файл доступен для скачивания.</p>
+<a href="/api/share/@token">Скачать файл</a>
